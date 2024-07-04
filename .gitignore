@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+.local-data/
+.expo/
+mobile/android-export/
+**/.expo/
+
+.cache/
+
+**/.dart_tool/
