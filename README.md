@@ -39,3 +39,24 @@ flowchart LR
 
 | Scenario | Required result |
 |---|---|
+| Business transaction rolls back | No receipt/outbox survives |
+| Provider unavailable | Three attempts, visible dead letter, zero fabricated acceptance |
+| Provider recovers within retry budget | Delivery succeeds without manual replay |
+| Provider accepts, acknowledgement is lost | Retry succeeds; **one provider acceptance** |
+| Dispatch is repeated or overlaps | One stable job identity; no duplicate acceptance |
+| Pipeline stops before enqueue | Committed intent remains and a replacement pipeline delivers it |
+| Unauthorized member controls the provider | HTTP 403 |
+
+**10 integration cases** run on the portable backend and real PostgreSQL/BullMQ/Redis; [test evidence](docs/TEST_EVIDENCE.md) records the executed results. No external email account or provider is needed.
+
+## Run locally
+
+```sh
+npm ci
+npm run build
+npm start
+# http://localhost:4031/apps/queuemailer/
+```
+
+Sign in as `sam` (operator) or `ines` (member), password `demo-progress2023`. Record an `@example.test` receipt, simulate an outage, dispatch it, inspect the dead letter and retry after recovery. The portable preview uses explicit dispatch; it is clearly labelled **not BullMQ**.
+
