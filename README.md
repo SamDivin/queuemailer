@@ -18,3 +18,24 @@ I built QueueMailer around those two failure windows: a **transactional outbox**
 ## Engineering highlights
 
 - **Atomic business intent.** Receipt, outbox row and command replay record commit together; rolled-back transactions produce no deliverable notification.
+- **Actual BullMQ workers.** Redis-backed jobs use stable generation IDs, three attempts and exponential backoff. Completed/failed jobs remain inspectable.
+- **Visible failure handling.** Exhausted deliveries become dead letters; operator recovery starts a new generation without changing the receipt identity.
+- **Ambiguous-outcome simulation.** The local provider can accept a receipt and lose the acknowledgement. Retries reuse the same unique receipt key.
+- **React Email templates.** Escaped user content, dark-mode CSS, a sandboxed authenticated HTML preview and local-only delivery evidence.
+
+```mermaid
+flowchart LR
+  A[Authenticated receipt command] --> B[PostgreSQL transaction]
+  B --> C[Receipt]
+  B --> D[Durable outbox]
+  D --> E[BullMQ / Redis]
+  E --> F[Worker + exponential retry]
+  F --> G[Idempotent provider contract]
+  F --> H[Inspectable dead letter]
+  H --> E
+```
+
+## Failure cases I verify
+
+| Scenario | Required result |
+|---|---|
