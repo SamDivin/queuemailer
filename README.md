@@ -60,3 +60,24 @@ npm start
 
 Sign in as `sam` (operator) or `ines` (member), password `demo-progress2023`. Record an `@example.test` receipt, simulate an outage, dispatch it, inspect the dead letter and retry after recovery. The portable preview uses explicit dispatch; it is clearly labelled **not BullMQ**.
 
+For real workers:
+
+```sh
+DATABASE_URL=postgresql://app:password@localhost:5432/queuemailer \
+REDIS_URL=redis://localhost:6379 \
+QUEUE_NAMESPACE=queuemailer-local npm start
+```
+
+The API process hosts the dispatcher and BullMQ worker in this implementation. PostgreSQL stores delivery intent; Redis schedules execution. [Operations](docs/OPERATIONS.md).
+
+## The important guarantee boundary
+
+**At-least-once processing is not exactly-once external email delivery.** The included provider is a local SQL-backed simulator with a unique receipt key. Safe ambiguous retries depend on the real provider offering an equivalent deduplication contract; replacing it with an ordinary SMTP send invalidates that guarantee. No external email/SMS provider has been integrated or certified. [Delivery-contract ADR](docs/ADR-001-delivery-contract.md).
+
+---
+
+## Project context
+
+Part of my systems-engineering portfolio, built around the Engineering Progression curriculum. The 2024-07 label is a retrospective curriculum position, not a claim of contemporaneous development. [History provenance](docs/HISTORY_PROVENANCE.md).
+
+**Repository status:** verified local implementation; planned public repository under personal account `SamDivin`. Remote publication is pending authentication. No CI success badge, user adoption, production uptime or external-provider certification is claimed. Deployment gates and unexecuted checks are documented in the linked operations guide.
