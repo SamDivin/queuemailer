@@ -481,3 +481,164 @@ td small {
   padding: 15px;
   border-radius: 8px;
   background: #eef1e7;
+}
+.allocation small {
+  font-size: 10px;
+  color: #52665b;
+}
+.allocation strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 400;
+}
+.receipt-preview {
+  width: 100%;
+  height: 540px;
+  border: 1px solid #c4cfbd;
+  border-radius: 12px;
+  background: white;
+}
+footer {
+  margin: 0 4%;
+  border-top: 1px solid #c7d3c3;
+  padding: 25px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #53695a;
+}
+@media (max-width: 900px) {
+  .tag {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-side {
+    display: none;
+  }
+  .stats {
+    gap: 10px;
+  }
+  .stat {
+    padding: 15px;
+  }
+  .stat strong {
+    font-size: 28px;
+  }
+  .entry {
+    grid-template-columns: 1fr;
+  }
+  .entry-story {
+    padding: 35px 7%;
+  }
+  .entry-story > .eyebrow {
+    margin-top: 50px;
+  }
+  .entry-art {
+    max-height: 140px;
+  }
+  .entry-form {
+    padding: 50px 7%;
+  }
+  .entry h1 {
+    max-width: 600px;
+  }
+  .entry-story small {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .bar {
+    padding: 18px 5%;
+    gap: 10px;
+  }
+  .wordmark {
+    font-size: 17px;
+    gap: 8px;
+  }
+  .logo {
+    width: 28px;
+    height: 28px;
+    font-size: 20px;
+  }
+  .account {
+    gap: 8px;
+  }
+  .account > span {
+    display: none;
+  }
+  .workspace {
+    padding: 22px 5% 45px;
+  }
+  .workspace-label {
+    font-size: 7px;
+    letter-spacing: 0.8px;
+    margin-bottom: 35px;
+  }
+  h1 {
+    letter-spacing: -2px;
+  }
+  .hero-row {
+    display: block;
+  }
+  .hero-row h1 {
+    font-size: 43px;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stat strong {
+    font-size: 29px;
+  }
+  .card {
+    padding: 20px;
+  }
+  .card h2 {
+    font-size: 26px;
+  }
+  .card-head {
+    align-items: start;
+  }
+  .form-row {
+    gap: 10px;
+  }
+  .table-wrap th,
+  .table-wrap td {
+    padding: 12px 6px;
+  }
+  .allocation {
+    gap: 6px;
+  }
+  .allocation div {
+    padding: 10px;
+  }
+  .allocation strong {
+    font-size: 18px;
+  }
+  footer {
+    flex-direction: column;
+    font-size: 8px;
+  }
+  .entry h1 {
+    font-size: 48px;
+  }
+  .entry-form h2 {
+    font-size: 34px;
+  }
+}
+
+.grid > div {
+  min-width: 0;
+}
+.card p,
+.card .section-note {
+  overflow-wrap: anywhere;
+}
+.entry-form {
+  min-width: 0;
+}
+
+.switch-row{flex-direction:row}.skip:not(:focus){clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
