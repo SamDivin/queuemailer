@@ -121,3 +121,65 @@ export function Entry({
           <circle cx="450" cy="60" r="28" fill="currentColor" opacity=".15" />
           <path
             d="m229 70 12 12 23-26"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
+        </svg>
+        <small>DESIGNED & ENGINEERED BY SAM DIVIN</small>
+      </section>
+      <section className="entry-form" id="main">
+        <p className="eyebrow">INTERACTIVE ENGINEERING DEMO</p>
+        <h2>See it working.</h2>
+        <p>
+          Explore the system with seeded identities. No external emails, lending
+          offers or real money.
+        </p>
+        <label>
+          Demo identity
+          <select
+            value={w.identity}
+            onChange={(e) => w.setIdentity(e.target.value)}
+          >
+            <option value="sam">
+              Sam Divin · {title === "QueueMailer" ? "operator" : "member"}
+            </option>
+            <option value="ines">Inès Keza · member</option>
+          </select>
+        </label>
+        <button
+          className="primary"
+          onClick={() => void w.login()}
+          disabled={w.busy}
+        >
+          Enter workspace <span aria-hidden="true">↗</span>
+        </button>
+        <p className="hint">
+          Local demo password is prefilled by the sign-in action. The repository
+          documents authentication and deployment boundaries.
+        </p>
+        {w.notice && <p role="alert">{w.notice}</p>}
+      </section>
+    </main>
+  );
+}
+export function Shell({
+  w,
+  title,
+  tagline,
+  children,
+}: {
+  w: ReturnType<typeof useWorkspace>;
+  title: string;
+  tagline: string;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <a href="#main" className="skip">
+        Skip to workspace
+      </a>
+      <header className="bar">
+        <a className="wordmark" href={"/apps/" + title.toLowerCase() + "/"}>
+          <span className="logo">↗</span>
+          {title}
