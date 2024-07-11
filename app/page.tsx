@@ -84,3 +84,89 @@ export default function Page() {
                 onChange={(e) => setName(e.target.value)}
                 maxLength={80}
               />
+            </label>
+            <label>
+              Email · example.test only
+              <input
+                type="email"
+                value={recipient}
+                onChange={(e) => setRecipient(e.target.value)}
+              />
+            </label>
+            <div className="form-row">
+              <label>
+                Amount · RWF
+                <input
+                  inputMode="numeric"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </label>
+              <label>
+                Reference
+                <input
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                  maxLength={80}
+                />
+              </label>
+            </div>
+            <button
+              className="primary"
+              disabled={w.busy}
+              onClick={() =>
+                void w.run(async () => {
+                  await w.api("receipts", {
+                    key: crypto.randomUUID(),
+                    name,
+                    recipient,
+                    amount,
+                    reference,
+                  });
+                  return "Receipt and outbox committed atomically.";
+                })
+              }
+            >
+              Record receipt <span aria-hidden="true">↗</span>
+            </button>
+            <p className="section-note">
+              The transaction does not wait for the mail provider. Your durable
+              outbox retains the delivery intent.
+            </p>
+          </section>
+          {w.user.role === "OPERATOR" && (
+            <section className="card">
+              <p className="eyebrow">02 / TEST THE FAILURE</p>
+              <h3>Resilience you can see.</h3>
+              <label className="switch-row">
+                <input
+                  type="checkbox"
+                  checked={d.control.outage}
+                  disabled={w.busy}
+                  onChange={(e) => {
+                    const outage = e.target.checked;
+                    void w.run(async () => {
+                      await w.api("provider", {
+                        outage,
+                        ambiguousNext: d.control.ambiguous_next,
+                      });
+                      return outage
+                        ? "Provider outage enabled."
+                        : "Provider recovered.";
+                    });
+                  }}
+                />
+                Simulate provider outage
+              </label>
+              <button
+                className="subtle"
+                style={{ marginTop: 15 }}
+                disabled={w.busy}
+                onClick={() =>
+                  void w.run(async () => {
+                    await w.api("provider", {
+                      outage: false,
+                      ambiguousNext: true,
+                    });
+                    return "Next provider acceptance will lose its acknowledgement. Retry uses the same delivery key.";
+                  })
