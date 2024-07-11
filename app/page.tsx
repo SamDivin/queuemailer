@@ -256,3 +256,89 @@ export default function Page() {
                         <td>
                           <span className={"status " + r.status}>
                             {r.status}
+                          </span>
+                        </td>
+                        <td>{r.attempts}</td>
+                        <td>
+                          <button
+                            className="subtle"
+                            onClick={() => setPreview(r.id)}
+                          >
+                            Preview
+                          </button>
+                          {r.status === "DEAD" &&
+                            w.user.role === "OPERATOR" && (
+                              <button
+                                className="subtle"
+                                style={{ marginLeft: 5 }}
+                                onClick={() =>
+                                  void w.run(async () => {
+                                    await w.api(
+                                      "outbox/" + r.outbox_id + "/retry",
+                                      {},
+                                    );
+                                    return "Dead letter returned to a new delivery generation.";
+                                  })
+                                }
+                              >
+                                Retry
+                              </button>
+                            )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="empty">
+                <strong>A clean slate. A durable promise.</strong>Record a
+                receipt to follow its delivery from intent to acknowledgement.
+              </div>
+            )}
+          </section>
+          <section className="card">
+            <div className="card-head">
+              <h3>What the provider accepted.</h3>
+              <Download
+                value={d.provider}
+                name="queuemailer-delivery-evidence.json"
+                label="Export evidence"
+              />
+            </div>
+            {d.provider.length ? (
+              d.provider.map((p: any) => (
+                <p key={p.receipt_id} className="section-note">
+                  <span className="badge">ACCEPTED ONCE</span> {p.recipient}
+                  <br />
+                  {p.receipt_id}
+                </p>
+              ))
+            ) : (
+              <p className="section-note">
+                No provider acceptance yet. An outage must never fabricate a
+                delivery.
+              </p>
+            )}
+          </section>
+          {preview && (
+            <section className="card">
+              <div className="card-head">
+                <h3>Your receipt, rendered.</h3>
+                <button className="subtle" onClick={() => setPreview("")}>
+                  Close preview
+                </button>
+              </div>
+              <iframe
+                title="Rendered receipt preview"
+                className="receipt-preview"
+                sandbox=""
+                src={"/apps/queuemailer/api/receipts/" + preview + "/preview"}
+              />
+            </section>
+          )}
+        </div>
+      </div>
+    </Shell>
+  );
+}
