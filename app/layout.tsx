@@ -4,3 +4,6 @@ export const metadata = {
   description: "Systems engineered for clarity, resilience and trust.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
