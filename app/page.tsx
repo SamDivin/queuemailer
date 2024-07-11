@@ -170,3 +170,89 @@ export default function Page() {
                     });
                     return "Next provider acceptance will lose its acknowledgement. Retry uses the same delivery key.";
                   })
+                }
+              >
+                Lose the next acknowledgement
+              </button>
+              <div className="controls">
+                <button
+                  className="primary"
+                  disabled={w.busy}
+                  onClick={() =>
+                    void w.run(async () => {
+                      await w.api("dispatch", {});
+                      return "Dispatch complete. BullMQ work continues asynchronously when Redis is connected.";
+                    })
+                  }
+                >
+                  Dispatch pending receipts ↗
+                </button>
+              </div>
+              <p className="section-note">
+                Three attempts per generation. BullMQ uses exponential backoff
+                with real Redis. Portable preview retries explicitly and is not
+                a BullMQ deployment.
+              </p>
+            </section>
+          )}
+          <section className="card evidence">
+            <p className="eyebrow">THE DELIVERY CONTRACT</p>
+            <h3>
+              Retry the request.
+              <br />
+              Not the side effect.
+            </h3>
+            <p>
+              Stable delivery identity + provider-side deduplication bridge the
+              gap between “accepted” and “acknowledged.” The simulator enforces
+              a unique receipt ID.
+            </p>
+          </section>
+        </div>
+        <div>
+          <section className="card">
+            <div className="card-head">
+              <div>
+                <p className="eyebrow">03 / OBSERVE</p>
+                <h2>The delivery ledger.</h2>
+              </div>
+              <button
+                className="subtle"
+                onClick={() =>
+                  void w.run(async () => {
+                    await w.load();
+                  })
+                }
+              >
+                Refresh
+              </button>
+            </div>
+            {rows.length ? (
+              <div className="table-wrap">
+                <table>
+                  <caption>Your latest 100 recorded receipt intents</caption>
+                  <thead>
+                    <tr>
+                      <th>Receipt / recipient</th>
+                      <th>Amount</th>
+                      <th>Delivery</th>
+                      <th>Attempts</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r: any) => (
+                      <tr key={r.id}>
+                        <td>
+                          <strong>{r.reference}</strong>
+                          <small>{r.recipient}</small>
+                          {r.last_error && (
+                            <small>
+                              {r.last_error.replaceAll("_", " ").toLowerCase()}
+                            </small>
+                          )}
+                        </td>
+                        <td>{Number(r.amount).toLocaleString("en-US")}</td>
+                        <td>
+                          <span className={"status " + r.status}>
+                            {r.status}
