@@ -9,3 +9,7 @@ Worker delivery can be repeated after a crash or lost acknowledgement. A queue l
 ## Decision
 
 Use transactional SQL outbox intent, at-least-once BullMQ execution, a stable receipt idempotency key at an explicitly idempotent provider boundary, and inspectable dead letters.
+
+## Consequences
+
+Without the provider contract, duplicates after ambiguous acceptance remain possible. The SQL-backed provider simulator demonstrates that contract; it is not an integrated SMTP provider.
