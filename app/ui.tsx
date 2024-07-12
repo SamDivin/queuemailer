@@ -183,3 +183,65 @@ export function Shell({
         <a className="wordmark" href={"/apps/" + title.toLowerCase() + "/"}>
           <span className="logo">↗</span>
           {title}
+          <span className="tag">{tagline}</span>
+        </a>
+        <div className="account">
+          <span>
+            <strong>{w.user.name}</strong>
+            <small>{w.user.role.toLowerCase()} / demonstration</small>
+          </span>
+          <button onClick={() => void w.logout()} className="subtle">
+            Sign out
+          </button>
+        </div>
+      </header>
+      <main className="workspace" id="main">
+        <div className="workspace-label">
+          <span>SAM DIVIN / SYSTEMS ENGINEERING</span>
+          <span>
+            LIVE WORKSPACE <i />
+          </span>
+        </div>
+        {w.notice && (
+          <div className="notice" role="status">
+            {w.notice}
+          </div>
+        )}
+        {children}
+      </main>
+      <footer>
+        <span>{title.toUpperCase()} · INDEPENDENT ENGINEERING</span>
+        <span>Clear contracts. Observable behavior. Verifiable results.</span>
+      </footer>
+    </>
+  );
+}
+export function Download({
+  value,
+  name,
+  label,
+}: {
+  value: unknown;
+  name: string;
+  label: string;
+}) {
+  return (
+    <button
+      className="subtle"
+      onClick={() => {
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(value, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }}
+    >
+      {label} ↗
+    </button>
+  );
+}
