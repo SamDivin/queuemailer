@@ -5,3 +5,7 @@
 ## Context
 
 Worker delivery can be repeated after a crash or lost acknowledgement. A queue lease does not atomically commit an external side effect.
+
+## Decision
+
+Use transactional SQL outbox intent, at-least-once BullMQ execution, a stable receipt idempotency key at an explicitly idempotent provider boundary, and inspectable dead letters.
