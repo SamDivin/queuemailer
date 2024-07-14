@@ -13,3 +13,11 @@ Seeded identities: sam and ines, password `demo-progress2023`. Set DEMO_PASSWORD
 The aggregate workbench keeps only two heavy databases alive. Eviction discards in-memory data/sessions. No durable-hosting claim is made for that preview.
 
 ## Verification
+
+`npm test` runs the local suite. `ADMIN_DATABASE_URL=postgresql://admin:password@localhost:5432/postgres npm run test:postgres` creates/drops an isolated random database. The admin needs CREATE/DROP DATABASE only for provisioning. Never use production databases. SERIALIZABLE PostgreSQL callbacks retry serialization/deadlock failures; stale application revisions are still rejected.
+
+Set REDIS_URL=redis://localhost:6379 and QUEUE_NAMESPACE=queuemailer-local for the actual BullMQ pipeline. The app hosts the API, 1-second outbox poller and worker (concurrency 3). Three attempts use exponential backoff, default base 1000ms; tests use 30ms. Stable job IDs combine outbox ID and retry generation. Different app datasets must use different namespaces. The default namespace hashes DATABASE_URL or DATABASE_PATH; never expose raw connection credentials in a key.
+
+The no-Redis preview performs explicit dispatch with short local retries. It is labelled portable and does not impersonate BullMQ. A real PostgreSQL + BullMQ + Redis 8.0.2 run is separately executed with the same provider-failure scenarios.
+
+The provider inbox is an SQL-backed idempotent contract simulator; only @example.test recipients are accepted. The operator can simulate outages/ack loss, dispatch and recover dead letters. A member can record/read only their own receipt; operator dispatch/retry is global administration. No external emails are sent. The preview HTML is authenticated, escaped by React, sandboxed and served with restrictive CSP.
