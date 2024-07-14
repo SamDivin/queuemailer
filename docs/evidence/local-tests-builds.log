@@ -78,3 +78,43 @@ found 0 vulnerabilities
 
 > motionstory@1.0.0 typecheck
 > tsc --noEmit
+
+
+> motionstory@1.0.0 build
+> next build --webpack && node scripts/export.mjs
+
+▲ Next.js 16.5.0 (webpack)
+⚠ Warning: Next.js ignored package-lock.json in /home/user because it would include your home directory (/home/user).
+ To use this directory, set `outputFileTracingRoot` in your Next.js config.
+
+✓ Running next.config.mjs took 27ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 11.1s
+  Running TypeScript ...
+  Finished TypeScript in 3.2s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/3) ...
+✓ Generating static pages using 1 worker (3/3) in 232ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+└ ○ /_not-found
+
+
+○  (Static)  prerendered as static content
+
+Static Next.js export ready in web-export/
+=== repositories/2024-09-loanschedule ===
+
+added 255 packages, and audited 256 packages in 9s
+
+found 0 vulnerabilities
+
+> loanschedule@1.0.0 typecheck
+> tsc --noEmit
+
+
+> loanschedule@1.0.0 test
