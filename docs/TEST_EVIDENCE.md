@@ -14,3 +14,9 @@
 - GitHub Actions workflows are supplied, **not executed on a remote repository**. No fake green CI badge is used.
 
 ## Fault and financial evidence
+
+[Local tests/builds](evidence/local-tests-builds.log) · [Actual PostgreSQL/Redis tests](evidence/postgres-redis-tests.log). Queue tests cover rollback, outage exhaustion/recovery, transient recovery, lost acknowledgement, repeated dispatch, pipeline recreation before enqueue, authorization and HTML escaping. They do not forcibly SIGKILL a worker mid-request. Loan engine tests include 500 deterministic schedules plus exact known totals, rounding ties, due-date clamps, partial/early repayment and allocation conservation.
+
+## Not exercised
+
+Containers, physical devices, production identities, real providers, independent load/security/compliance review. The deployment and financial/provider assumptions are listed in [operations](OPERATIONS.md).
