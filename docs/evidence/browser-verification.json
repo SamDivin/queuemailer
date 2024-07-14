@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "name": "Desktop scroll animation registers a pin without hiding content",
+      "pass": true
+    },
+    {
+      "name": "Skip link is the first keyboard target",
+      "pass": true
+    },
+    {
+      "name": "Skip action focuses main content",
+      "pass": true
+    },
+    {
+      "name": "motionstory 360px: no page overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Manual motion pause removes the ScrollTrigger pin and keeps all chapters",
+      "pass": true
+    },
+    {
+      "name": "Manual motion preference survives reload",
+      "pass": true
+    },
+    {
+      "name": "System reduced motion produces readable static layout without pin",
+      "pass": true
+    },
+    {
+      "name": "Native chapter anchors work with reduced motion",
+      "pass": true
+    },
+    {
+      "name": "Provider outage creates dead letter after three attempts and zero acceptance",
+      "pass": true
+    },
+    {
+      "name": "Recovered dead letter has one provider acceptance",
+      "pass": true
+    },
+    {
+      "name": "Lost acknowledgement retries safely with two attempts but one acceptance",
+      "pass": true
+    },
+    {
+      "name": "Actual React Email preview renders in sandbox",
+      "pass": true
+    },
+    {
+      "name": "queuemailer 360px: no page overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Reducing schedule displays independently known 120000 principal / 7800 interest",
+      "pass": true
+    },
+    {
+      "name": "Browser payment allocates 1200 interest and 10000 principal",
+      "pass": true
+    },
+    {
+      "name": "Early final settlement reaches exact zero and waives unearned interest",
+      "pass": true
+    },
+    {
+      "name": "loanschedule 360px: no page overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Workbench lists 33 projects and embeds MotionStory",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "cspErrors": [],
+  "pass": true
+}
