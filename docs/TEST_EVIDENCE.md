@@ -9,3 +9,8 @@
 - 360px checks assert no document overflow/clipped headings in each application, not merely screenshot generation.
 - PostgreSQL 17.12 + actual Redis 8.0.2/BullMQ were executed for QueueMailer; LoanSchedule API cases use PostgreSQL separately from pure engine cases. SQL simulator provider only; no real email integration.
 - Quarter total: **30 backend-specific executions + 8 pure engine cases = 38 scoped automated executions**. Actual runner output additionally contains the 8 pure cases repeated under the PostgreSQL command (46 executions if counting that rerun).
+- Root + all 33 mounted applications: **34/34 HTTP checks**; **4/4 LRU/socket regressions**.
+- Root and each application Node advisory snapshot: zero known findings when checked. This excludes an isolated, discarded historical Lighthouse tool dependency tree, not app runtime dependencies. Neither an advisory nor pattern scan is a security certification.
+- GitHub Actions workflows are supplied, **not executed on a remote repository**. No fake green CI badge is used.
+
+## Fault and financial evidence
