@@ -21,3 +21,11 @@ Set REDIS_URL=redis://localhost:6379 and QUEUE_NAMESPACE=queuemailer-local for t
 The no-Redis preview performs explicit dispatch with short local retries. It is labelled portable and does not impersonate BullMQ. A real PostgreSQL + BullMQ + Redis 8.0.2 run is separately executed with the same provider-failure scenarios.
 
 The provider inbox is an SQL-backed idempotent contract simulator; only @example.test recipients are accepted. The operator can simulate outages/ack loss, dispatch and recover dead letters. A member can record/read only their own receipt; operator dispatch/retry is global administration. No external emails are sent. The preview HTML is authenticated, escaped by React, sandboxed and served with restrictive CSP.
+
+Completed/failed Redis jobs are retained to preserve inspection/deduplication; an explicit production retention policy is needed to avoid unbounded growth. SQL remains the durable intent authority; Redis must be private with suitable persistence/availability. Provider idempotency retention, real adapters, delivery observability/metrics, alerting, bounded dispatch concurrency/locks across multiple dispatcher processes and kill-at-every-instruction fault testing are future deployment work. The current tests simulate ack loss and gracefully stop/recreate the pipeline before enqueue; they do not SIGKILL a worker mid-provider request.
+
+The API bootstrap runs DDL under the demo DB connection. Migration serialization/restricted runtime, graceful network-outage startup limits and production IdP remain gates. Redis auto-dispatch errors are held in a bounded in-memory diagnostic list, not a durable monitoring platform.
+
+## Deployment gates
+
+Container manifests are supplied but containers have not been executed. Production identity, secrets/TLS, migration review, monitoring, resource limits, retention, backup/restore, load/security review and physical-device checks remain deployment-specific work. Node advisory snapshots are dependency checks, not security certification. No production users, uptake, uptime/SLA or external-provider certification is claimed.
