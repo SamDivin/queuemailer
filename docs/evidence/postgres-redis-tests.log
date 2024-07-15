@@ -17,3 +17,13 @@
 [2m   Start at [22m 09:31:00
 [2m   Duration [22m 2.70s[2m (transform 158ms, setup 0ms, import 1.39s, tests 1.17s, environment 0ms)[22m
 
+=== repositories/2024-09-loanschedule real PostgreSQL / Redis ===
+
+> loanschedule@1.0.0 test:postgres
+> node scripts/test-postgres.mjs
+
+
+> loanschedule@1.0.0 test
+> vitest run --maxWorkers=1
+
+
