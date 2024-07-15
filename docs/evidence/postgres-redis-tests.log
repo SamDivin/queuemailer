@@ -1,0 +1,9 @@
+=== repositories/2024-07-queuemailer real PostgreSQL / Redis ===
+
+> queuemailer@1.0.0 test:postgres
+> node scripts/test-postgres.mjs
+
+
+> queuemailer@1.0.0 test
+> vitest run --maxWorkers=1
+
