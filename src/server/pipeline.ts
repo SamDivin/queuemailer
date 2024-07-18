@@ -82,3 +82,45 @@ export async function createPipeline(
       errors.push("REDIS_CONNECTION_ERROR");
       if (errors.length > 20) errors.shift();
     });
+    queue = new Queue(name, { connection: connection as any });
+    worker = new Worker(
+      name,
+      async (job: Job) =>
+        attempt(
+          String(job.data.id),
+          job.attemptsMade + 1 >= Number(job.opts.attempts ?? 1),
+        ),
+      { connection: connection as any, concurrency: 3, lockDuration: 30000 },
+    );
+    worker.on("error", () => {
+      errors.push("WORKER_ERROR");
+    });
+    worker.on("failed", () => {});
+    await Promise.all([queue.waitUntilReady(), worker.waitUntilReady()]);
+  }
+  async function dispatch() {
+    if (closed || busy) return;
+    busy = true;
+    try {
+      const rows = (
+        await db.query<any>(
+          "SELECT id,generation FROM mail_outbox WHERE status IN('PENDING','QUEUED') ORDER BY created_at LIMIT 100",
+        )
+      ).rows;
+      for (const r of rows) {
+        if (queue) {
+          const job = await queue.add(
+            "deliver",
+            { id: r.id },
+            {
+              jobId: r.id + "-r" + r.generation,
+              attempts: 3,
+              backoff: { type: "exponential", delay: options.backoff ?? 1000 },
+              removeOnComplete: false,
+              removeOnFail: false,
+            },
+          );
+          if ((await job.getState()) === "failed")
+            await db.query(
+              "UPDATE mail_outbox SET status='DEAD',last_error=$2 WHERE id=$1 AND status<>'DELIVERED'",
+              [r.id, job.failedReason ?? "WORKER_EXHAUSTED"],
