@@ -124,3 +124,46 @@ export async function createPipeline(
             await db.query(
               "UPDATE mail_outbox SET status='DEAD',last_error=$2 WHERE id=$1 AND status<>'DELIVERED'",
               [r.id, job.failedReason ?? "WORKER_EXHAUSTED"],
+            );
+          else
+            await db.query(
+              "UPDATE mail_outbox SET status='QUEUED' WHERE id=$1 AND status='PENDING'",
+              [r.id],
+            );
+        } else {
+          for (let n = 0; n < 3; n++) {
+            try {
+              await attempt(r.id, n === 2);
+              break;
+            } catch {
+              if (n < 2) await new Promise((r) => setTimeout(r, 10));
+            }
+          }
+        }
+      }
+    } finally {
+      busy = false;
+    }
+  }
+  if (options.auto !== false && queue) {
+    timer = setInterval(() => {
+      void dispatch().catch(() => errors.push("DISPATCH_RETRY_PENDING"));
+    }, 1000);
+    timer.unref();
+  }
+  return {
+    mode: queue ? "BullMQ / Redis" : "Portable explicit dispatch — not BullMQ",
+    queue,
+    name,
+    dispatch,
+    errors,
+    dispose: async () => {
+      if (closed) return;
+      closed = true;
+      if (timer) clearInterval(timer);
+      await worker?.close();
+      await queue?.close();
+      await connection?.quit();
+    },
+  };
+}
