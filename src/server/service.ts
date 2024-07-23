@@ -156,3 +156,56 @@ export async function createService(
       path: "outbox/:id/retry",
       roles: ["OPERATOR"],
       handle: async ({ req }) => {
+        const row = await db.query(
+          "UPDATE mail_outbox SET status='PENDING',generation=generation+1,last_error=NULL WHERE id=$1 AND status='DEAD' RETURNING id",
+          [req.params.id],
+        );
+        if (!row.rows.length) fail(409, "ONLY_DEAD_LETTERS_CAN_RETRY");
+        return { queued: true };
+      },
+    },
+    {
+      method: "GET",
+      path: "receipts/:id/preview",
+      handle: async ({ req, res, user }) => {
+        const r = (
+          await db.query<any>(
+            "SELECT o.html FROM mail_outbox o JOIN receipts r ON r.id=o.receipt_id WHERE r.id=$1 AND r.actor=$2",
+            [req.params.id, user.id],
+          )
+        ).rows[0];
+        if (!r) fail(404, "RECEIPT_NOT_FOUND");
+        res.setHeader(
+          "Content-Security-Policy",
+          "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox",
+        );
+        res.type("html").send(r.html);
+      },
+    },
+  ];
+  try {
+    const web = await runtime({
+      db,
+      root: ROOT,
+      slug: "queuemailer",
+      users: [
+        { id: "sam", name: "Sam Divin", role: "OPERATOR" },
+        { id: "ines", name: "Inès Keza", role: "MEMBER" },
+      ],
+      routes,
+    });
+    return {
+      ...web,
+      db,
+      pipeline,
+      dispose: async () => {
+        await pipeline.dispose();
+        await web.dispose();
+      },
+    };
+  } catch (e) {
+    await pipeline.dispose();
+    await db.close();
+    throw e;
+  }
+}
