@@ -103,3 +103,56 @@ export async function createService(
             "INSERT INTO receipts(id,actor,recipient,name,amount,reference) VALUES($1,$2,$3,$4,$5,$6)",
             [
               id,
+              user.id,
+              body.recipient,
+              body.name,
+              body.amount,
+              body.reference,
+            ],
+          );
+          const outbox = uid("mail");
+          await tx.query(
+            "INSERT INTO mail_outbox(id,receipt_id,recipient,html) VALUES($1,$2,$3,$4)",
+            [outbox, id, body.recipient, html],
+          );
+          const response = { id, outbox, status: "PENDING" };
+          await tx.query("INSERT INTO mail_commands VALUES($1,$2,$3,$4)", [
+            user.id,
+            body.key,
+            digest,
+            JSON.stringify(response),
+          ]);
+          return response;
+        });
+      },
+    },
+    {
+      method: "POST",
+      path: "dispatch",
+      roles: ["OPERATOR"],
+      handle: async () => {
+        await pipeline.dispatch();
+        return { dispatched: true };
+      },
+    },
+    {
+      method: "POST",
+      path: "provider",
+      roles: ["OPERATOR"],
+      handle: async ({ req }) => {
+        const b = z
+          .object({ outage: z.boolean(), ambiguousNext: z.boolean() })
+          .strict()
+          .parse(req.body);
+        await db.query(
+          "UPDATE provider_control SET outage=$1,ambiguous_next=$2 WHERE id=1",
+          [b.outage, b.ambiguousNext],
+        );
+        return b;
+      },
+    },
+    {
+      method: "POST",
+      path: "outbox/:id/retry",
+      roles: ["OPERATOR"],
+      handle: async ({ req }) => {
