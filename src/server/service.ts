@@ -50,3 +50,56 @@ export async function createService(
           user.role === "OPERATOR"
             ? (
                 await db.query(
+                  "SELECT outage,ambiguous_next FROM provider_control WHERE id=1",
+                )
+              ).rows[0]
+            : null,
+      }),
+    },
+    {
+      method: "POST",
+      path: "receipts",
+      roles: ["OPERATOR", "MEMBER"],
+      handle: async ({ req, user }) => {
+        const body = z
+            .object({
+              key: z.string().uuid(),
+              name: z.string().trim().min(2).max(80),
+              recipient: z
+                .email()
+                .refine(
+                  (s) => s.endsWith("@example.test"),
+                  "Use an @example.test address; no real mail is sent",
+                ),
+              amount: z.string().regex(/^[1-9]\d{0,10}$/),
+              reference: z.string().trim().min(3).max(80),
+            })
+            .strict()
+            .parse(req.body),
+          digest = hash(JSON.stringify(body));
+        const id = uid("receipt"),
+          html = await receiptHtml({
+            id,
+            name: body.name,
+            amount: body.amount,
+            reference: body.reference,
+          });
+        return db.transaction(async (tx) => {
+          await tx.query("SELECT id FROM demo_users WHERE id=$1 FOR UPDATE", [
+            user.id,
+          ]);
+          const old = (
+            await tx.query<any>(
+              "SELECT * FROM mail_commands WHERE actor=$1 AND key=$2",
+              [user.id, body.key],
+            )
+          ).rows[0];
+          if (old) {
+            if (old.digest !== digest)
+              fail(422, "IDEMPOTENCY_PAYLOAD_MISMATCH");
+            return old.response;
+          }
+          await tx.query(
+            "INSERT INTO receipts(id,actor,recipient,name,amount,reference) VALUES($1,$2,$3,$4,$5,$6)",
+            [
+              id,
