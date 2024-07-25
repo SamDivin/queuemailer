@@ -57,3 +57,63 @@ beforeAll(async () => {
 }, 30000);
 afterAll(async () => {
   await s.dispose();
+});
+it("receipt and durable outbox commit together, duplicate command replays and mismatched payload fails", async () => {
+  const b = receipt(),
+    r = await post("receipts", b);
+  expect(r.status).toBe(201);
+  expect((await outbox(r.body.id)).status).toBe("PENDING");
+  expect((await post("receipts", b)).body).toEqual(r.body);
+  expect((await post("receipts", { ...b, amount: "26000" })).status).toBe(422);
+  expect(
+    (
+      await s.db.query("SELECT * FROM mail_outbox WHERE receipt_id=$1", [
+        r.body.id,
+      ])
+    ).rows,
+  ).toHaveLength(1);
+});
+it("rolled-back business transaction leaves no delivery intent", async () => {
+  await expect(
+    s.db.transaction(async (tx) => {
+      await tx.query(
+        "INSERT INTO receipts(id,actor,recipient,name,amount,reference) VALUES('rollback','sam','x@example.test','X','1','rollback')",
+      );
+      await tx.query(
+        "INSERT INTO mail_outbox(id,receipt_id,recipient,html) VALUES('rollback','rollback','x@example.test','body')",
+      );
+      throw Error("CRASH_BEFORE_COMMIT");
+    }),
+  ).rejects.toThrow("CRASH_BEFORE_COMMIT");
+  expect(
+    (await s.db.query("SELECT * FROM mail_outbox WHERE id='rollback'")).rows,
+  ).toHaveLength(0);
+});
+it("provider outage exhausts three attempts into an inspectable dead letter without fabricating acceptance", async () => {
+  await post("provider", { outage: true, ambiguousNext: false });
+  const r = await post("receipts", receipt());
+  const row = await finish(r.body.id, "DEAD");
+  expect(row.attempts).toBe(3);
+  expect(row.last_error).toBe("PROVIDER_UNAVAILABLE");
+  expect(
+    (
+      await s.db.query("SELECT * FROM provider_inbox WHERE receipt_id=$1", [
+        r.body.id,
+      ])
+    ).rows,
+  ).toHaveLength(0);
+});
+it("dead-letter recovery creates a new job generation and one provider acceptance", async () => {
+  await post("provider", { outage: false, ambiguousNext: false });
+  const row = (
+    await s.db.query<any>(
+      "SELECT * FROM mail_outbox WHERE status='DEAD' ORDER BY created_at DESC LIMIT 1",
+    )
+  ).rows[0];
+  expect((await post("outbox/" + row.id + "/retry", {})).status).toBe(201);
+  await finish(row.receipt_id, "DELIVERED");
+  await s.pipeline.dispatch();
+  expect(
+    (
+      await s.db.query("SELECT * FROM provider_inbox WHERE receipt_id=$1", [
+        row.receipt_id,
