@@ -46,3 +46,20 @@ export async function receiptHtml(r: ReceiptData) {
           <Text>Hello {r.name},</Text>
           <Text>
             Your demonstration transaction has been recorded. This is your
+            delivery preview, not a bank or payment-provider receipt.
+          </Text>
+          <Section>
+            <Text>Amount recorded</Text>
+            <Heading>RWF {r.amount}</Heading>
+          </Section>
+          <Hr />
+          <Text>Reference: {r.reference}</Text>
+          <Text className="muted">Receipt ID: {r.id}</Text>
+          <Text className="muted">
+            No external email is sent by this demonstration.
+          </Text>
+        </Container>
+      </Body>
+    </Html>,
+  );
+}
