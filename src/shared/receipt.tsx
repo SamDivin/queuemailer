@@ -30,3 +30,19 @@ export async function receiptHtml(r: ReceiptData) {
         style={{
           backgroundColor: "#f2f0e8",
           color: "#183b32",
+          fontFamily: "Arial,sans-serif",
+        }}
+      >
+        <Container
+          className="paper"
+          style={{
+            backgroundColor: "#fff",
+            padding: "40px",
+            maxWidth: "560px",
+          }}
+        >
+          <Text>QUEUEMAILER / RECEIPT</Text>
+          <Heading>One less thing to worry about.</Heading>
+          <Text>Hello {r.name},</Text>
+          <Text>
+            Your demonstration transaction has been recorded. This is your
