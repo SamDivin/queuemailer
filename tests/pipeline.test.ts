@@ -176,3 +176,63 @@ it("React Email escapes user content, includes dark-mode/receipt semantics and f
     name: "<script>alert(1)</script>",
     amount: "1",
     reference: "<img src=x onerror=alert(1)>",
+  });
+  expect(html).not.toContain("<script>");
+  expect(html).toContain("&lt;script&gt;");
+  expect(html).toContain("prefers-color-scheme:dark");
+  expect(html).toContain("demonstration");
+  expect(
+    (await post("receipts", receipt({ recipient: "real@example.com" }))).status,
+  ).toBe(400);
+});
+it("transient provider outage recovers within the retry budget without a manual replay", async () => {
+  await post("provider", { outage: true, ambiguousNext: false });
+  const r = await post("receipts", receipt());
+  const recovery = (async()=>{const deadline=Date.now()+5000;while(Date.now()<deadline){if((await outbox(r.body.id)).attempts>=1){await s.db.query('UPDATE provider_control SET outage=false WHERE id=1');return;}await new Promise(resolve=>setTimeout(resolve,2));}throw Error('No first attempt observed');})();
+  try {
+    const row = await finish(r.body.id, "DELIVERED");
+    expect(row.attempts).toBeGreaterThanOrEqual(2);
+    expect(row.attempts).toBeLessThanOrEqual(3);
+    expect(
+      (
+        await s.db.query("SELECT * FROM provider_inbox WHERE receipt_id=$1", [
+          r.body.id,
+        ])
+      ).rows,
+    ).toHaveLength(1);
+  } finally {
+    await recovery;
+  }
+});
+it("dispatcher/worker shutdown before enqueue retains committed intent and recovery delivers once", async () => {
+  const { createPipeline } = await import("../src/server/pipeline.js");
+  const r = await post("receipts", receipt());
+  expect((await outbox(r.body.id)).status).toBe("PENDING");
+  const name = s.pipeline.name;
+  await s.pipeline.dispose();
+  const recovered = await createPipeline(s.db, {
+    redisUrl: process.env.REDIS_URL,
+    namespace: name,
+    backoff: 30,
+    auto: false,
+  });
+  try {
+    await recovered.dispatch();
+    const deadline = Date.now() + 10000;
+    while (
+      (await outbox(r.body.id)).status !== "DELIVERED" &&
+      Date.now() < deadline
+    )
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    expect((await outbox(r.body.id)).status).toBe("DELIVERED");
+    expect(
+      (
+        await s.db.query("SELECT * FROM provider_inbox WHERE receipt_id=$1", [
+          r.body.id,
+        ])
+      ).rows,
+    ).toHaveLength(1);
+  } finally {
+    await recovered.dispose();
+  }
+});
