@@ -117,3 +117,62 @@ it("dead-letter recovery creates a new job generation and one provider acceptanc
     (
       await s.db.query("SELECT * FROM provider_inbox WHERE receipt_id=$1", [
         row.receipt_id,
+      ])
+    ).rows,
+  ).toHaveLength(1);
+});
+it("lost acknowledgement after provider acceptance retries with a stable provider key and never duplicates", async () => {
+  await post("provider", { outage: false, ambiguousNext: true });
+  const r = await post("receipts", receipt());
+  const row = await finish(r.body.id, "DELIVERED");
+  expect(row.attempts).toBe(2);
+  expect(
+    (
+      await s.db.query("SELECT * FROM provider_inbox WHERE receipt_id=$1", [
+        r.body.id,
+      ])
+    ).rows,
+  ).toHaveLength(1);
+});
+it("overlapping and repeated dispatch calls preserve one job and one provider acceptance", async () => {
+  const r = await post("receipts", receipt());
+  await Promise.all(Array.from({ length: 8 }, () => s.pipeline.dispatch()));
+  await finish(r.body.id, "DELIVERED");
+  await s.pipeline.dispatch();
+  if (s.pipeline.queue) {
+    const row = await outbox(r.body.id),
+      job = await s.pipeline.queue.getJob(row.id + "-r0");
+    expect(await job!.getState()).toBe("completed");
+  }
+  expect(
+    (
+      await s.db.query("SELECT * FROM provider_inbox WHERE receipt_id=$1", [
+        r.body.id,
+      ])
+    ).rows,
+  ).toHaveLength(1);
+});
+it("valid member tokens cannot control provider, dispatch, retry or read another member receipt", async () => {
+  const r = await post("receipts", receipt());
+  expect(
+    (await post("provider", { outage: true, ambiguousNext: false }, "ines"))
+      .status,
+  ).toBe(403);
+  expect((await post("dispatch", {}, "ines")).status).toBe(403);
+  expect(
+    (await post("outbox/" + r.body.outbox + "/retry", {}, "ines")).status,
+  ).toBe(403);
+  expect(
+    (
+      await request(host)
+        .get(base + "/receipts/" + r.body.id + "/preview")
+        .set("Authorization", "Bearer " + tokens.ines)
+    ).status,
+  ).toBe(404);
+});
+it("React Email escapes user content, includes dark-mode/receipt semantics and forbids real recipients", async () => {
+  const html = await receiptHtml({
+    id: "r",
+    name: "<script>alert(1)</script>",
+    amount: "1",
+    reference: "<img src=x onerror=alert(1)>",
